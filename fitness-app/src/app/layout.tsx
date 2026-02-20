@@ -27,6 +27,7 @@ export default function RootLayout({
     <html lang="pt-BR" translate="no" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen text-slate-900`}
+        style={{ backgroundColor: "#aec7bf" }}
         suppressHydrationWarning
       >
         <Nav />
