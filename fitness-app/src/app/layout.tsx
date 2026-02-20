@@ -26,13 +26,11 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" translate="no" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-slate-50 text-slate-900`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen text-slate-900`}
         suppressHydrationWarning
       >
         <Nav />
-        <main className="max-w-6xl mx-auto px-4 py-8">
-          {children}
-        </main>
+        <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
       </body>
     </html>
   );

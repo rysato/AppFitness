@@ -30,20 +30,6 @@ export default function HomePage() {
           description="Acesse avaliação física, dobras cutâneas e postural pelo perfil de cada aluno."
         />
       </section>
-
-      <section className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-800 mb-3">Funcionalidades</h2>
-        <ul className="grid sm:grid-cols-2 gap-2 text-slate-600 list-disc list-inside">
-          <li>Perfis individuais com dados pessoais</li>
-          <li>Avaliação física: peso, altura, IMC, circunferências</li>
-          <li>Dobras cutâneas: tríceps, subescapular, suprailíaca, etc.</li>
-          <li>Cálculo de percentual de gordura e soma de dobras</li>
-          <li>Avaliação postural (vistas anterior, posterior e lateral)</li>
-          <li>Histórico de avaliações por aluno</li>
-          <li>Dados salvos em banco de dados (Supabase)</li>
-          <li>Deploy pronto para Vercel</li>
-        </ul>
-      </section>
     </div>
   );
 }
