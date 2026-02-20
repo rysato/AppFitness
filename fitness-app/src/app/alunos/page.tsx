@@ -2,19 +2,19 @@ import Link from "next/link";
 import { getStudents } from "@/app/actions/students";
 
 export default async function AlunosPage() {
-  let students: Awaited<ReturnType<typeof getStudents>> = [];
-  let error: string | null = null;
-  try {
-    students = await getStudents();
-  } catch (e) {
-    error = e instanceof Error ? e.message : "Erro ao carregar alunos.";
-  }
+  const result = await getStudents();
+  const error = result.error;
+  const students = result.data ?? [];
 
   if (error) {
+    const safeMsg =
+      typeof error === "string" && !error.includes("<") && error.length < 500
+        ? error
+        : "Erro de conexão ou configuração do Supabase.";
     return (
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 text-amber-800">
         <p className="font-medium">Não foi possível carregar os alunos.</p>
-        <p className="text-sm mt-1">{error}</p>
+        <p className="text-sm mt-1">{safeMsg}</p>
         <p className="text-sm mt-2">
           Verifique se o banco Supabase está configurado (variáveis de ambiente e
           schema executado).

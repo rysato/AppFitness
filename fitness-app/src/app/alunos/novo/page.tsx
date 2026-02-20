@@ -15,22 +15,18 @@ export default function NovoAlunoPage() {
     if (!nome || !email || !data_nascimento || !genero) {
       return { error: "Preencha nome, e-mail, data de nascimento e gênero." };
     }
-    try {
-      const student = await createStudent({
-        nome,
-        email,
-        data_nascimento,
-        genero,
-        telefone,
-        endereco,
-        observacoes,
-      });
-      redirect(`/alunos/${student.id}`);
-    } catch (e) {
-      return {
-        error: e instanceof Error ? e.message : "Erro ao cadastrar aluno.",
-      };
-    }
+    const result = await createStudent({
+      nome,
+      email,
+      data_nascimento,
+      genero,
+      telefone,
+      endereco,
+      observacoes,
+    });
+    if (result.error) return { error: result.error };
+    if (!result.data) return { error: "Falha ao criar aluno." };
+    redirect(`/alunos/${result.data.id}`);
   }
 
   return (

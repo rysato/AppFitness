@@ -10,12 +10,9 @@ export default async function NovaAvaliacaoFisicaPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let student;
-  try {
-    student = await getStudentById(id);
-  } catch {
-    redirect("/alunos");
-  }
+  const studentResult = await getStudentById(id);
+  if (studentResult.error || !studentResult.data) redirect("/alunos");
+  const student = studentResult.data;
 
   async function submit(formData: FormData) {
     "use server";
@@ -35,22 +32,17 @@ export default async function NovaAvaliacaoFisicaPage({
     if (!data_avaliacao || !peso_kg || !altura_cm) {
       return { error: "Preencha data, peso e altura." };
     }
-    try {
-      await createPhysicalEvaluation(id, {
-        data_avaliacao,
-        peso_kg,
-        altura_cm,
-        circunferencia_cintura_cm,
-        circunferencia_quadril_cm,
-        circunferencia_peito_cm,
-        observacoes,
-      });
-      redirect(`/alunos/${id}/avaliacao-fisica`);
-    } catch (e) {
-      return {
-        error: e instanceof Error ? e.message : "Erro ao salvar.",
-      };
-    }
+    const result = await createPhysicalEvaluation(id, {
+      data_avaliacao,
+      peso_kg,
+      altura_cm,
+      circunferencia_cintura_cm,
+      circunferencia_quadril_cm,
+      circunferencia_peito_cm,
+      observacoes,
+    });
+    if (result.error) return { error: result.error };
+    redirect(`/alunos/${id}/avaliacao-fisica`);
   }
 
   return (

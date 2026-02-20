@@ -10,12 +10,9 @@ export default async function NovaDobrasPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let student;
-  try {
-    student = await getStudentById(id);
-  } catch {
-    redirect("/alunos");
-  }
+  const studentResult = await getStudentById(id);
+  if (studentResult.error || !studentResult.data) redirect("/alunos");
+  const student = studentResult.data;
 
   async function submit(formData: FormData) {
     "use server";
@@ -28,24 +25,19 @@ export default async function NovaDobrasPage({
     if (!data_avaliacao) {
       return { error: "Informe a data da avaliação." };
     }
-    try {
-      await createSkinfoldEvaluation(id, student.genero, {
-        data_avaliacao,
-        triceps_mm: num("triceps_mm"),
-        subescapular_mm: num("subescapular_mm"),
-        suprailiaca_mm: num("suprailiaca_mm"),
-        abdominal_mm: num("abdominal_mm"),
-        coxa_mm: num("coxa_mm"),
-        peitoral_mm: num("peitoral_mm"),
-        axilar_media_mm: num("axilar_media_mm"),
-        observacoes,
-      });
-      redirect(`/alunos/${id}/dobras`);
-    } catch (e) {
-      return {
-        error: e instanceof Error ? e.message : "Erro ao salvar.",
-      };
-    }
+    const result = await createSkinfoldEvaluation(id, student.genero, {
+      data_avaliacao,
+      triceps_mm: num("triceps_mm"),
+      subescapular_mm: num("subescapular_mm"),
+      suprailiaca_mm: num("suprailiaca_mm"),
+      abdominal_mm: num("abdominal_mm"),
+      coxa_mm: num("coxa_mm"),
+      peitoral_mm: num("peitoral_mm"),
+      axilar_media_mm: num("axilar_media_mm"),
+      observacoes,
+    });
+    if (result.error) return { error: result.error };
+    redirect(`/alunos/${id}/dobras`);
   }
 
   return (

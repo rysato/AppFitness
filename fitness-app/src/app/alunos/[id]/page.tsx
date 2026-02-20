@@ -6,6 +6,7 @@ import {
   getSkinfoldEvaluations,
   getPosturalEvaluations,
 } from "@/app/actions/evaluations";
+import { DeletarAluno } from "./DeletarAluno";
 
 export default async function AlunoPage({
   params,
@@ -13,24 +14,31 @@ export default async function AlunoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let student;
-  try {
-    student = await getStudentById(id);
-  } catch {
-    notFound();
-  }
+  const studentResult = await getStudentById(id);
+  if (studentResult.error || !studentResult.data) notFound();
+  const student = studentResult.data;
 
-  const [physical, skinfold, postural] = await Promise.all([
+  const [physicalRes, skinfoldRes, posturalRes] = await Promise.all([
     getPhysicalEvaluations(id),
     getSkinfoldEvaluations(id),
     getPosturalEvaluations(id),
   ]);
+  const physical = physicalRes.data;
+  const skinfold = skinfoldRes.data;
+  const postural = posturalRes.data;
+  const evaluationsError =
+    physicalRes.error || skinfoldRes.error || posturalRes.error;
 
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString("pt-BR");
 
   return (
     <div className="space-y-8">
+      {evaluationsError && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800 text-sm">
+          {evaluationsError}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{student.nome}</h1>
@@ -50,12 +58,15 @@ export default async function AlunoPage({
             <p className="text-sm text-slate-500">{student.endereco}</p>
           )}
         </div>
-        <Link
-          href={`/alunos/${id}/editar`}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50"
-        >
-          Editar perfil
-        </Link>
+        <div className="flex gap-2 flex-wrap">
+          <Link
+            href={`/alunos/${id}/editar`}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50"
+          >
+            Editar perfil
+          </Link>
+          <DeletarAluno studentId={id} studentName={student.nome} />
+        </div>
       </div>
 
       <section className="grid gap-6 md:grid-cols-3">

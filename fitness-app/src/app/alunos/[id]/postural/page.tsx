@@ -9,18 +9,22 @@ export default async function PosturalPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let student;
-  try {
-    student = await getStudentById(id);
-  } catch {
-    notFound();
-  }
-  const list = await getPosturalEvaluations(id);
+  const studentResult = await getStudentById(id);
+  if (studentResult.error || !studentResult.data) notFound();
+  const student = studentResult.data;
+  const listRes = await getPosturalEvaluations(id);
+  const list = listRes.data ?? [];
+  const listError = listRes.error;
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString("pt-BR");
 
   return (
     <div className="space-y-6">
+      {listError && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800 text-sm">
+          {listError}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <Link

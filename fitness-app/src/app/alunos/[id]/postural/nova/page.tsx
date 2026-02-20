@@ -10,12 +10,9 @@ export default async function NovaPosturalPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let student;
-  try {
-    student = await getStudentById(id);
-  } catch {
-    redirect("/alunos");
-  }
+  const studentResult = await getStudentById(id);
+  if (studentResult.error || !studentResult.data) redirect("/alunos");
+  const student = studentResult.data;
 
   async function submit(formData: FormData) {
     "use server";
@@ -24,26 +21,21 @@ export default async function NovaPosturalPage({
     if (!data_avaliacao) {
       return { error: "Informe a data da avaliação." };
     }
-    try {
-      await createPosturalEvaluation(id, {
-        data_avaliacao,
-        vista_anterior: get("vista_anterior"),
-        vista_posterior: get("vista_posterior"),
-        vista_lateral_direita: get("vista_lateral_direita"),
-        vista_lateral_esquerda: get("vista_lateral_esquerda"),
-        ombros: get("ombros"),
-        coluna: get("coluna"),
-        quadril: get("quadril"),
-        joelhos: get("joelhos"),
-        pes: get("pes"),
-        observacoes: get("observacoes"),
-      });
-      redirect(`/alunos/${id}/postural`);
-    } catch (e) {
-      return {
-        error: e instanceof Error ? e.message : "Erro ao salvar.",
-      };
-    }
+    const result = await createPosturalEvaluation(id, {
+      data_avaliacao,
+      vista_anterior: get("vista_anterior"),
+      vista_posterior: get("vista_posterior"),
+      vista_lateral_direita: get("vista_lateral_direita"),
+      vista_lateral_esquerda: get("vista_lateral_esquerda"),
+      ombros: get("ombros"),
+      coluna: get("coluna"),
+      quadril: get("quadril"),
+      joelhos: get("joelhos"),
+      pes: get("pes"),
+      observacoes: get("observacoes"),
+    });
+    if (result.error) return { error: result.error };
+    redirect(`/alunos/${id}/postural`);
   }
 
   return (

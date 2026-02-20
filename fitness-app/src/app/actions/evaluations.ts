@@ -2,6 +2,18 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import type {
+  PhysicalEvaluation,
+  PosturalEvaluation,
+  SkinfoldEvaluation,
+} from "@/types/database";
+
+const CONNECTION_ERROR =
+  "Não foi possível conectar ao banco. Verifique a internet e as variáveis de ambiente do Supabase.";
+
+function toErr(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
 
 function calcIMC(pesoKg: number, alturaCm: number) {
   const alturaM = alturaCm / 100;
@@ -15,14 +27,21 @@ function calcRCQ(cintura: number, quadril: number) {
 
 // --- Avaliação física ---
 export async function getPhysicalEvaluations(studentId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("physical_evaluations")
-    .select("*")
-    .eq("student_id", studentId)
-    .order("data_avaliacao", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("physical_evaluations")
+      .select("*")
+      .eq("student_id", studentId)
+      .order("data_avaliacao", { ascending: false });
+    if (error) return { data: [] as PhysicalEvaluation[], error: error.message };
+    return { data: data ?? [], error: null };
+  } catch (e) {
+    return {
+      data: [] as PhysicalEvaluation[],
+      error: toErr(e).includes("fetch") ? CONNECTION_ERROR : toErr(e),
+    };
+  }
 }
 
 export async function createPhysicalEvaluation(
@@ -37,43 +56,57 @@ export async function createPhysicalEvaluation(
     observacoes?: string;
   }
 ) {
-  const supabase = await createClient();
-  const imc = calcIMC(input.peso_kg, input.altura_cm);
-  const rcq =
-    input.circunferencia_cintura_cm && input.circunferencia_quadril_cm
-      ? calcRCQ(input.circunferencia_cintura_cm, input.circunferencia_quadril_cm)
-      : null;
-  const { data, error } = await supabase
-    .from("physical_evaluations")
-    .insert({
-      student_id: studentId,
-      data_avaliacao: input.data_avaliacao,
-      peso_kg: input.peso_kg,
-      altura_cm: input.altura_cm,
-      imc,
-      circunferencia_cintura_cm: input.circunferencia_cintura_cm ?? null,
-      circunferencia_quadril_cm: input.circunferencia_quadril_cm ?? null,
-      circunferencia_peito_cm: input.circunferencia_peito_cm ?? null,
-      rcq,
-      observacoes: input.observacoes ?? null,
-    })
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  revalidatePath(`/alunos/${studentId}`);
-  return data;
+  try {
+    const supabase = await createClient();
+    const imc = calcIMC(input.peso_kg, input.altura_cm);
+    const rcq =
+      input.circunferencia_cintura_cm && input.circunferencia_quadril_cm
+        ? calcRCQ(input.circunferencia_cintura_cm, input.circunferencia_quadril_cm)
+        : null;
+    const { data, error } = await supabase
+      .from("physical_evaluations")
+      .insert({
+        student_id: studentId,
+        data_avaliacao: input.data_avaliacao,
+        peso_kg: input.peso_kg,
+        altura_cm: input.altura_cm,
+        imc,
+        circunferencia_cintura_cm: input.circunferencia_cintura_cm ?? null,
+        circunferencia_quadril_cm: input.circunferencia_quadril_cm ?? null,
+        circunferencia_peito_cm: input.circunferencia_peito_cm ?? null,
+        rcq,
+        observacoes: input.observacoes ?? null,
+      })
+      .select()
+      .single();
+    if (error) return { data: null, error: error.message };
+    revalidatePath(`/alunos/${studentId}`);
+    return { data, error: null };
+  } catch (e) {
+    return {
+      data: null,
+      error: toErr(e).includes("fetch") ? CONNECTION_ERROR : toErr(e),
+    };
+  }
 }
 
 // --- Dobras cutâneas ---
 export async function getSkinfoldEvaluations(studentId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("skinfold_evaluations")
-    .select("*")
-    .eq("student_id", studentId)
-    .order("data_avaliacao", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("skinfold_evaluations")
+      .select("*")
+      .eq("student_id", studentId)
+      .order("data_avaliacao", { ascending: false });
+    if (error) return { data: [] as SkinfoldEvaluation[], error: error.message };
+    return { data: data ?? [], error: null };
+  } catch (e) {
+    return {
+      data: [] as SkinfoldEvaluation[],
+      error: toErr(e).includes("fetch") ? CONNECTION_ERROR : toErr(e),
+    };
+  }
 }
 
 function calcSomaDobras(row: Record<string, number | null>): number | null {
@@ -124,46 +157,60 @@ export async function createSkinfoldEvaluation(
     observacoes?: string;
   }
 ) {
-  const supabase = await createClient();
-  const row = {
-    triceps_mm: input.triceps_mm ?? null,
-    subescapular_mm: input.subescapular_mm ?? null,
-    suprailiaca_mm: input.suprailiaca_mm ?? null,
-    abdominal_mm: input.abdominal_mm ?? null,
-    coxa_mm: input.coxa_mm ?? null,
-    peitoral_mm: input.peitoral_mm ?? null,
-    axilar_media_mm: input.axilar_media_mm ?? null,
-  };
-  const soma_dobras = calcSomaDobras(row);
-  const percentual_gordura =
-    soma_dobras != null ? calcPercentualGordura(soma_dobras, genero) : null;
-  const { data, error } = await supabase
-    .from("skinfold_evaluations")
-    .insert({
-      student_id: studentId,
-      data_avaliacao: input.data_avaliacao,
-      ...row,
-      soma_dobras,
-      percentual_gordura,
-      observacoes: input.observacoes ?? null,
-    })
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  revalidatePath(`/alunos/${studentId}`);
-  return data;
+  try {
+    const supabase = await createClient();
+    const row = {
+      triceps_mm: input.triceps_mm ?? null,
+      subescapular_mm: input.subescapular_mm ?? null,
+      suprailiaca_mm: input.suprailiaca_mm ?? null,
+      abdominal_mm: input.abdominal_mm ?? null,
+      coxa_mm: input.coxa_mm ?? null,
+      peitoral_mm: input.peitoral_mm ?? null,
+      axilar_media_mm: input.axilar_media_mm ?? null,
+    };
+    const soma_dobras = calcSomaDobras(row);
+    const percentual_gordura =
+      soma_dobras != null ? calcPercentualGordura(soma_dobras, genero) : null;
+    const { data, error } = await supabase
+      .from("skinfold_evaluations")
+      .insert({
+        student_id: studentId,
+        data_avaliacao: input.data_avaliacao,
+        ...row,
+        soma_dobras,
+        percentual_gordura,
+        observacoes: input.observacoes ?? null,
+      })
+      .select()
+      .single();
+    if (error) return { data: null, error: error.message };
+    revalidatePath(`/alunos/${studentId}`);
+    return { data, error: null };
+  } catch (e) {
+    return {
+      data: null,
+      error: toErr(e).includes("fetch") ? CONNECTION_ERROR : toErr(e),
+    };
+  }
 }
 
 // --- Avaliação postural ---
 export async function getPosturalEvaluations(studentId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("postural_evaluations")
-    .select("*")
-    .eq("student_id", studentId)
-    .order("data_avaliacao", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("postural_evaluations")
+      .select("*")
+      .eq("student_id", studentId)
+      .order("data_avaliacao", { ascending: false });
+    if (error) return { data: [] as PosturalEvaluation[], error: error.message };
+    return { data: data ?? [], error: null };
+  } catch (e) {
+    return {
+      data: [] as PosturalEvaluation[],
+      error: toErr(e).includes("fetch") ? CONNECTION_ERROR : toErr(e),
+    };
+  }
 }
 
 export async function createPosturalEvaluation(
@@ -182,26 +229,33 @@ export async function createPosturalEvaluation(
     observacoes?: string;
   }
 ) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("postural_evaluations")
-    .insert({
-      student_id: studentId,
-      data_avaliacao: input.data_avaliacao,
-      vista_anterior: input.vista_anterior ?? null,
-      vista_posterior: input.vista_posterior ?? null,
-      vista_lateral_direita: input.vista_lateral_direita ?? null,
-      vista_lateral_esquerda: input.vista_lateral_esquerda ?? null,
-      ombros: input.ombros ?? null,
-      coluna: input.coluna ?? null,
-      quadril: input.quadril ?? null,
-      joelhos: input.joelhos ?? null,
-      pes: input.pes ?? null,
-      observacoes: input.observacoes ?? null,
-    })
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  revalidatePath(`/alunos/${studentId}`);
-  return data;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("postural_evaluations")
+      .insert({
+        student_id: studentId,
+        data_avaliacao: input.data_avaliacao,
+        vista_anterior: input.vista_anterior ?? null,
+        vista_posterior: input.vista_posterior ?? null,
+        vista_lateral_direita: input.vista_lateral_direita ?? null,
+        vista_lateral_esquerda: input.vista_lateral_esquerda ?? null,
+        ombros: input.ombros ?? null,
+        coluna: input.coluna ?? null,
+        quadril: input.quadril ?? null,
+        joelhos: input.joelhos ?? null,
+        pes: input.pes ?? null,
+        observacoes: input.observacoes ?? null,
+      })
+      .select()
+      .single();
+    if (error) return { data: null, error: error.message };
+    revalidatePath(`/alunos/${studentId}`);
+    return { data, error: null };
+  } catch (e) {
+    return {
+      data: null,
+      error: toErr(e).includes("fetch") ? CONNECTION_ERROR : toErr(e),
+    };
+  }
 }
