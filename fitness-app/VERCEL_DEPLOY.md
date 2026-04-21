@@ -49,10 +49,10 @@ git push -u origin main
    - **Install Command**: `npm install` (ou deixe vazio)
 6. **Environment Variables** (adicionar):
    ```
-   NEXT_PUBLIC_SUPABASE_URL = https://bfbhmnwkjfbpeltjvxtu.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmYmhtbndramZicGVsdGp2eHR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0NDgzNDQsImV4cCI6MjA4NzAyNDM0NH0.YIao7PbOFfiSEkrFw3eULpeo2lImUHneXLG3JuAdjwM
+   DATABASE_URL = postgresql://...sua-connection-string-do-neon...
    ```
-   - Marque ambas para: ✅ Production, ✅ Preview, ✅ Development
+   - Marque para: ✅ Production, ✅ Preview, ✅ Development  
+   - Use a URI do Neon (idealmente pooled/serverless). Não commite segredos no repositório.
 7. **Deploy**: Clique em "Deploy"
 
 #### Via CLI:
@@ -71,8 +71,7 @@ cd fitness-app
 vercel
 
 # Quando perguntado sobre variáveis de ambiente, adicione:
-# NEXT_PUBLIC_SUPABASE_URL
-# NEXT_PUBLIC_SUPABASE_ANON_KEY
+# DATABASE_URL
 
 # Deploy em produção
 vercel --prod

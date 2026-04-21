@@ -1,5 +1,5 @@
--- App Fitness – schema Supabase
--- Execute no SQL Editor do seu projeto Supabase (Dashboard → SQL Editor)
+-- App Fitness – schema Supabase (legado: RLS + políticas anon)
+-- O app atual usa Neon: execute neon/schema.sql no Neon. Este arquivo permanece como referência Supabase.
 
 -- Tabela de alunos
 create table if not exists public.students (

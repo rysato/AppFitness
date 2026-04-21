@@ -28,9 +28,8 @@
 
 4. **Configure as Variáveis de Ambiente**
    - Na seção "Environment Variables", adicione:
-     - `NEXT_PUBLIC_SUPABASE_URL` = `https://bfbhmnwkjfbpeltjvxtu.supabase.co`
-     - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmYmhtbndramZicGVsdGp2eHR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0NDgzNDQsImV4cCI6MjA4NzAyNDM0NH0.YIao7PbOFfiSEkrFw3eULpeo2lImUHneXLG3JuAdjwM`
-   - ⚠️ **IMPORTANTE**: Marque ambas para "Production", "Preview" e "Development"
+     - `DATABASE_URL` = connection string do **Neon** (Postgres; use a URI pooled se disponível)
+   - ⚠️ **IMPORTANTE**: Marque para "Production", "Preview" e "Development". Não commite segredos no Git.
 
 5. **Deploy**
    - Clique em "Deploy"
@@ -59,8 +58,7 @@
    ```
    - Siga as instruções interativas
    - Quando perguntado sobre as variáveis de ambiente, adicione:
-     - `NEXT_PUBLIC_SUPABASE_URL`
-     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+     - `DATABASE_URL`
 
 5. **Para produção**
    ```bash
